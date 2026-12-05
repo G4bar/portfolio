@@ -20,23 +20,15 @@
     return Math.abs(h);
   }
 
-  function parseHex(value) {
-    const hex = value.trim();
+  function parseRgb(value) {
+    const match = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (!match) return null;
     return {
-      r: parseInt(hex.slice(1, 3), 16),
-      g: parseInt(hex.slice(3, 5), 16),
-      b: parseInt(hex.slice(5, 7), 16),
+      r: Number(match[1]),
+      g: Number(match[2]),
+      b: Number(match[3]),
     };
   }
-
-  const DOT_VARS = {
-    "dot-available": "--dot-available",
-    "dot-about": "--dot-about",
-    "dot-work": "--dot-work",
-    "dot-skills": "--dot-skills",
-    "dot-education": "--dot-education",
-    "dot-contact": "--dot-contact",
-  };
 
   function contentBounds() {
     const page = document.querySelector(".page");
@@ -50,7 +42,6 @@
   }
 
   function sectionBands() {
-    const root = getComputedStyle(document.documentElement);
     const blocks = document.querySelectorAll(".hero, .section");
     const bands = [];
 
@@ -58,20 +49,14 @@
       const dot = block.querySelector(".dot");
       if (!dot) continue;
 
-      let varName = null;
-      for (const cls of dot.classList) {
-        if (DOT_VARS[cls]) {
-          varName = DOT_VARS[cls];
-          break;
-        }
-      }
-      if (!varName) continue;
+      const color = parseRgb(getComputedStyle(dot).backgroundColor);
+      if (!color) continue;
 
       const rect = block.getBoundingClientRect();
       bands.push({
         top: rect.top,
         bottom: rect.bottom,
-        color: parseHex(root.getPropertyValue(varName)),
+        color,
       });
     }
 
@@ -127,6 +112,7 @@
 
     const bounds = contentBounds();
     const bands = sectionBands();
+    if (bands.length === 0) return;
     ctx.font = "11px 'IBM Plex Mono', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
