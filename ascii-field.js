@@ -34,10 +34,15 @@
     const page = document.querySelector(".page");
     const rect = page.getBoundingClientRect();
     const styles = getComputedStyle(page);
+    const colophon = page.querySelector(".colophon");
+    const contentBottom = colophon
+      ? colophon.getBoundingClientRect().bottom
+      : rect.bottom - parseFloat(styles.paddingBottom);
 
     return {
       left: rect.left + parseFloat(styles.paddingLeft) - GAP,
       right: rect.right - parseFloat(styles.paddingRight) + GAP,
+      bottom: contentBottom + GAP,
     };
   }
 
@@ -129,7 +134,7 @@
 
         const x = gx * CELL + CELL / 2;
         const y = gy * CELL + CELL / 2;
-        if (x >= bounds.left && x <= bounds.right) continue;
+        if (x >= bounds.left && x <= bounds.right && y <= bounds.bottom) continue;
 
         const dist = Math.hypot(x - pointer.x, y - pointer.y);
         if (dist > RADIUS) continue;
